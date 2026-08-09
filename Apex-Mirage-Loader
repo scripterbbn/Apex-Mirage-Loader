@@ -326,7 +326,7 @@ keyBox.FocusLost:Connect(function(enterPressed)
 end)
 
 keyButton.MouseButton1Click:Connect(function()
-    local keyWebsite = "http://q32.pw/cEAN"
+    local keyWebsite = "https://exeygo.com/UmTzCt"
     local env = getgenv and getgenv() or _G
     local openUrl =
         (env and (env.openurl or env.open_url))
@@ -357,3 +357,4 @@ keyButton.MouseButton1Click:Connect(function()
 
     status.TextColor3 = Color3.fromRGB(150, 150, 165)
 end)
+
