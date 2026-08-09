@@ -1,0 +1,248 @@
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local CoreGui = game:GetService("CoreGui")
+
+local LocalPlayer = Players.LocalPlayer
+local KEY_API = "https://apex-mirage-key.macanchatworking.workers.dev"
+
+if getgenv and getgenv().ApexMirageLoaderRunning then
+    return
+end
+
+if getgenv then
+    getgenv().ApexMirageLoaderRunning = true
+end
+
+local oldGui = CoreGui:FindFirstChild("ApexMirageLoader")
+if oldGui then
+    oldGui:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ApexMirageLoader"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = CoreGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 340, 0, 205)
+frame.Position = UDim2.new(0.5, -170, 0.5, -102)
+frame.BackgroundColor3 = Color3.fromRGB(8, 8, 10)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+local frameStroke = Instance.new("UIStroke")
+frameStroke.Color = Color3.fromRGB(65, 65, 75)
+frameStroke.Thickness = 1
+frameStroke.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -24, 0, 24)
+title.Position = UDim2.new(0, 12, 0, 12)
+title.BackgroundTransparency = 1
+title.Text = "APEX MIRAGE — LOADER"
+title.TextColor3 = Color3.fromRGB(220, 220, 225)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.TextStrokeTransparency = 1
+title.Parent = frame
+
+local description = Instance.new("TextLabel")
+description.Size = UDim2.new(1, -24, 0, 18)
+description.Position = UDim2.new(0, 12, 0, 40)
+description.BackgroundTransparency = 1
+description.Text = "Enter the daily access key"
+description.TextColor3 = Color3.fromRGB(115, 115, 125)
+description.TextXAlignment = Enum.TextXAlignment.Left
+description.Font = Enum.Font.Gotham
+description.TextSize = 11
+description.TextStrokeTransparency = 1
+description.Parent = frame
+
+local keyBox = Instance.new("TextBox")
+keyBox.Size = UDim2.new(1, -24, 0, 36)
+keyBox.Position = UDim2.new(0, 12, 0, 67)
+keyBox.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+keyBox.BorderSizePixel = 0
+keyBox.ClearTextOnFocus = false
+keyBox.PlaceholderText = "APEX-XXXXXXXXXXXX"
+keyBox.PlaceholderColor3 = Color3.fromRGB(85, 85, 95)
+keyBox.Text = ""
+keyBox.TextColor3 = Color3.fromRGB(225, 225, 230)
+keyBox.TextXAlignment = Enum.TextXAlignment.Center
+keyBox.Font = Enum.Font.GothamBold
+keyBox.TextSize = 12
+keyBox.TextStrokeTransparency = 1
+keyBox.Parent = frame
+Instance.new("UICorner", keyBox).CornerRadius = UDim.new(0, 7)
+
+local keyStroke = Instance.new("UIStroke")
+keyStroke.Color = Color3.fromRGB(50, 50, 60)
+keyStroke.Thickness = 1
+keyStroke.Parent = keyBox
+
+local loadButton = Instance.new("TextButton")
+loadButton.Size = UDim2.new(0.5, -15, 0, 34)
+loadButton.Position = UDim2.new(0, 12, 0, 112)
+loadButton.BackgroundColor3 = Color3.fromRGB(70, 70, 82)
+loadButton.BorderSizePixel = 0
+loadButton.AutoButtonColor = false
+loadButton.Text = "Load"
+loadButton.TextColor3 = Color3.fromRGB(235, 235, 240)
+loadButton.Font = Enum.Font.GothamBold
+loadButton.TextSize = 11
+loadButton.TextStrokeTransparency = 1
+loadButton.Parent = frame
+Instance.new("UICorner", loadButton).CornerRadius = UDim.new(0, 7)
+
+local keyButton = Instance.new("TextButton")
+keyButton.Size = UDim2.new(0.5, -15, 0, 34)
+keyButton.Position = UDim2.new(0.5, 3, 0, 112)
+keyButton.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+keyButton.BorderSizePixel = 0
+keyButton.AutoButtonColor = false
+keyButton.Text = "Copy Key Website"
+keyButton.TextColor3 = Color3.fromRGB(160, 160, 170)
+keyButton.Font = Enum.Font.GothamBold
+keyButton.TextSize = 10
+keyButton.TextStrokeTransparency = 1
+keyButton.Parent = frame
+Instance.new("UICorner", keyButton).CornerRadius = UDim.new(0, 7)
+
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -24, 0, 34)
+status.Position = UDim2.new(0, 12, 0, 154)
+status.BackgroundTransparency = 1
+status.Text = ""
+status.TextColor3 = Color3.fromRGB(120, 120, 130)
+status.TextWrapped = true
+status.Font = Enum.Font.Gotham
+status.TextSize = 10
+status.TextStrokeTransparency = 1
+status.Parent = frame
+
+local loading = false
+
+local function resetLoaderState()
+    loading = false
+    loadButton.Text = "Load"
+end
+
+local function loadApexMirage()
+    if loading then
+        return
+    end
+
+    local enteredKey = keyBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
+
+    if enteredKey == "" then
+        status.Text = "Enter a key"
+        status.TextColor3 = Color3.fromRGB(220, 95, 95)
+        return
+    end
+
+    local env = getgenv and getgenv() or _G
+    local requestFunction =
+        (env and (env.request or env.http_request))
+        or (syn and syn.request)
+        or http_request
+        or request
+
+    if type(requestFunction) ~= "function" then
+        status.Text = "HTTP request is unavailable"
+        status.TextColor3 = Color3.fromRGB(220, 95, 95)
+        return
+    end
+
+    loading = true
+    loadButton.Text = "Loading..."
+    status.Text = "Checking key and downloading script..."
+    status.TextColor3 = Color3.fromRGB(130, 130, 140)
+
+    task.spawn(function()
+        local ok, response = pcall(requestFunction, {
+            Url = KEY_API .. "/script",
+            Method = "POST",
+            Headers = {
+                ["Content-Type"] = "application/json",
+                ["Accept"] = "text/plain, application/json",
+            },
+            Body = HttpService:JSONEncode({
+                key = enteredKey,
+                user_id = tostring(LocalPlayer.UserId),
+            }),
+        })
+
+        if not ok or not response then
+            status.Text = "Request failed"
+            status.TextColor3 = Color3.fromRGB(220, 95, 95)
+            resetLoaderState()
+            return
+        end
+
+        local statusCode = tonumber(response.StatusCode or response.Status) or 0
+        local body = response.Body or response.body or ""
+
+        if statusCode ~= 200 then
+            local errorText = "Invalid key"
+            local decodeOk, data = pcall(function()
+                return HttpService:JSONDecode(body)
+            end)
+
+            if decodeOk and data and data.error then
+                errorText = tostring(data.error)
+            end
+
+            status.Text = errorText
+            status.TextColor3 = Color3.fromRGB(220, 95, 95)
+            resetLoaderState()
+            return
+        end
+
+        local chunk, compileError = loadstring(body)
+
+        if not chunk then
+            status.Text = "Compile error: " .. tostring(compileError)
+            status.TextColor3 = Color3.fromRGB(220, 95, 95)
+            resetLoaderState()
+            return
+        end
+
+        status.Text = "Key accepted"
+        status.TextColor3 = Color3.fromRGB(100, 200, 125)
+        loadButton.Text = "Loaded"
+
+        if getgenv then
+            getgenv().ApexMirageLoaderRunning = nil
+        end
+
+        gui:Destroy()
+
+        local runOk, runError = pcall(chunk)
+
+        if not runOk then
+            warn("[Apex Mirage Loader] " .. tostring(runError))
+        end
+    end)
+end
+
+loadButton.MouseButton1Click:Connect(loadApexMirage)
+
+keyBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        loadApexMirage()
+    end
+end)
+
+keyButton.MouseButton1Click:Connect(function()
+    if setclipboard then
+        setclipboard(KEY_API)
+        status.Text = "Key website copied"
+    else
+        status.Text = KEY_API
+    end
+
+    status.TextColor3 = Color3.fromRGB(150, 150, 165)
+end)
