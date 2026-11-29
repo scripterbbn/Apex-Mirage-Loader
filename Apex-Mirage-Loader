@@ -9,8 +9,8 @@ local LocalPlayer = Players.LocalPlayer
 local KEY_API = "https://apex-mirage-key.macanchatworking.workers.dev"
 local KEY_LINKS = {
     ["1h"] = "https://exeygo.com/UmTzCt", -- the 1-hour key link (the same link as before)
-    ["3h"] = "https://exe.io/eg47dTKI", -- the 3-hour key link
-    ["6h"] = "https://exe.io/4aXiS", -- the 6-hour key link
+    ["3h"] = "https://ouo.io/taeZl3", -- the 3-hour key link (ouo -> exe -> worker /3h)
+    ["6h"] = "https://exe.io/4aXiS", -- TODO: replace with the 6h chain (ouo -> exe -> worker /6h)
 }
 if getgenv and getgenv().ApexMirageLoaderRunning then
     return
